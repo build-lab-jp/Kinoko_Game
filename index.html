@@ -1,0 +1,215 @@
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>共感覚きのこ</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f4f8;
+        }
+
+        .mushroom {
+            position: relative;
+            width: 160px;
+            height: 160px;
+        } 
+
+        .cap {
+            position: relative;
+            width: 160px;
+            height: 95px;
+            background-color: #e53935;
+            border: 4px solid #4e342e;
+            border-radius: 85px 85px 25px 25px;
+            box-sizing: border-box;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .spot {
+            position: absolute;
+            background-color: #ffffff;
+            border-radius: 50%;
+        }
+
+        .spot1 {
+            width: 34px;
+            height: 34px;
+            top: 15px;
+            left: 60px;
+        }
+        .spot2 {
+            width: 28px;
+            height: 28px;
+            top: 45px;
+            left: 15px;
+        }
+        .spot3 {
+            width: 28px;
+            height: 28px;
+            top: 45px;
+            right: 15px;
+        }
+        .spot4 {
+            width: 16px;
+            height: 16px;
+            top: 20px;
+            left: 120px;
+        }
+        .spot5 {
+            width: 22px;
+            height: 22px;
+            top: 60px;
+            left: 70px;
+        }
+
+        .stem {
+            position: relative;
+            width: 72px;
+            height: 75px;
+            background-color: #fff3e0;
+            border: 4px solid #4e342e;
+            border-top: none;
+            border-radius: 0 0 28px 28px;
+            margin: -10px auto 0;
+            box-sizing: border-box;
+            z-index: 1;
+        }
+
+        .goalcolor {
+            width: 50px;
+            min-height: 50px;
+            border-radius: 50%;
+            margin-top: 20px;
+            background-color: hsl(0, 70%, 50%);
+            border: 2px solid hsl(0, 100%, 10%);
+        }
+
+        .players {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .player {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+    </style>    
+</head>
+<body>
+    <h2>言葉を入力して、きのこの色を変えよう</h2>
+    <h3>お題</h3>
+    <div class="goalcolor" id="goalColor"></div>
+    <br>
+    <div class="players">
+        <div class="player">
+            <h3>プレイヤー1</h3>
+            <!-- ここに今の .mushroom 一式 -->
+            <div class="mushroom">
+                <div class="cap">
+                    <div class="spot spot1"></div>
+                    <div class="spot spot2"></div>
+                    <div class="spot spot3"></div>
+                    <div class="spot spot4"></div>
+                    <div class="spot spot5"></div>
+                </div>
+                <div class="stem"></div>
+            </div>
+        </div>
+        <div class="player">
+            <h3>プレイヤー2</h3>
+            <!-- ここにも .mushroom 一式 -->
+            <div class="mushroom">
+                <div class="cap">
+                    <div class="spot spot1"></div>
+                    <div class="spot spot2"></div>
+                    <div class="spot spot3"></div>
+                    <div class="spot spot4"></div>
+                    <div class="spot spot5"></div>
+                </div>
+                <div class="stem"></div>
+            </div>
+        </div>
+    </div>
+    <form id="wordForm">
+        <label for="word1">プレイヤー1の言葉</label>
+        <input type="text" id="word1" name="word1" required>
+        <br>
+        <label for="word2">プレイヤー2の言葉</label>
+        <input type="text" id="word2" name="word2" required>
+        <br>
+        <button type="button" onclick="changeColor()">色を変える</button>
+    </form>
+    <p>お題との色相差: <span id="distance">未計算</span></p>
+    <p>勝敗: <span id="result">未計算</span></p>
+    <button onclick="resetGame()">お題を変えてもう一度</button>
+    <button onclick="resetBase()">言葉と色の対応を変える</button>
+    <script>
+        let cap1 = document.querySelector('.cap');
+        let cap2 = document.querySelectorAll('.cap')[1];
+        const wordInput1 = document.getElementById('word1');
+        const wordInput2 = document.getElementById('word2');
+        let goalhue = Math.floor(Math.random() * 360);
+        const goalColor = document.getElementById('goalColor');
+        let BASE = Math.floor(Math.random() * 99) + 2; // ランダムな基数を設定  
+        goalColor.style.backgroundColor = `hsl(${goalhue}, 70%, 50%)`;
+        function changeColor() {
+            const word1 = wordInput1.value.trim();
+            const word2 = wordInput2.value.trim();
+            if (word1 && word2) {
+                const hue1 = getHueFromWord(word1);
+                const hue2 = getHueFromWord(word2);
+                cap1.style.backgroundColor = `hsl(${hue1}, 70%, 50%)`;
+                cap2.style.backgroundColor = `hsl(${hue2}, 70%, 50%)`;
+                const diff1 = Math.abs(hue1 - goalhue);
+                const distance1 = Math.min(diff1, 360 - diff1);
+                const diff2 = Math.abs(hue2 - goalhue);
+                const distance2 = Math.min(diff2, 360 - diff2);
+                document.getElementById('distance').textContent = `プレイヤー1: ${distance1}° / プレイヤー2: ${distance2}°`;
+                if (distance1 < distance2) {
+                    document.getElementById('result').textContent = 'プレイヤー1の勝ち！';
+                } else if (distance2 < distance1) {
+                    document.getElementById('result').textContent = 'プレイヤー2の勝ち！';
+                } else {
+                    document.getElementById('result').textContent = '引き分け！';
+                }
+            } else {
+                alert('両方の言葉を入力してください。');
+            }
+        }
+        function getHueFromWord(word) {
+            let sum = 0;
+            for (let i = 0; i < word.length; i++) {
+                sum = sum * BASE; // 基数を掛ける
+                sum += word.charCodeAt(i);
+                sum = sum % 360; // 360度でループさせる
+            }
+            return sum;
+        }
+        function resetGame() {
+            goalhue = Math.floor(Math.random() * 360);
+            const goalColor = document.getElementById('goalColor');
+            goalColor.style.backgroundColor = `hsl(${goalhue}, 70%, 50%)`;
+            wordInput1.value = '';
+            wordInput2.value = '';
+            cap1.style.backgroundColor = '#e53935';
+            cap2.style.backgroundColor = '#e53935';
+            document.getElementById('distance').textContent = '未計算';
+            document.getElementById('result').textContent = '未計算';
+        }
+        function resetBase() {
+            BASE = Math.floor(Math.random() * 99) + 2; // 新しい基数をランダムに設定
+            if (wordInput1.value.trim() && wordInput2.value.trim()) {
+                changeColor(); // 言葉が入力されている場合は色を再計算
+            }
+        }
+    </script>
+</body>
+</html>
